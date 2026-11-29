@@ -72,7 +72,7 @@ h1 .x{color:var(--x)} h1 .o{color:var(--o)}
 .board{position:relative; width:min(100%, 58vh, 420px); aspect-ratio:1; max-width:100%}
 .board svg{position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none}
 .grid path{stroke:var(--grid); stroke-width:4; fill:none; stroke-linecap:round}
-.cells{position:absolute; inset:0; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr)}
+.cells{position:absolute; inset:0; direction:ltr; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr)}
 .cell{background:transparent; border:0; padding:0; cursor:pointer; border-radius:10px}
 .cell:disabled{cursor:default}
 .marks path,.marks circle{fill:none; stroke-linecap:round; stroke-linejoin:round; stroke-width:9}
