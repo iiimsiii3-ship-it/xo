@@ -62,7 +62,12 @@ h1 .x{color:var(--x)} h1 .o{color:var(--o)}
 .draws{text-align:center; color:var(--muted); font-size:.85rem}
 .draws b{display:block; font-family:var(--display); font-size:1.5rem; color:var(--ink)}
 
-.status{min-height:1.6em; font-size:1.15rem; font-weight:700; text-align:center}
+.status{min-height:56px; font-size:1.2rem; font-weight:700; text-align:center; display:flex; align-items:center; justify-content:center; gap:10px}
+.tb-img{width:56px; height:56px; border-radius:50%; flex:none; background:var(--paper) center/cover no-repeat; border:4px solid var(--tc); box-shadow:0 0 0 4px color-mix(in srgb, var(--tc) 25%, transparent)}
+.tb-img.go{animation:tbIn .45s cubic-bezier(.3,1.6,.5,1), tbPulse 1.6s ease-in-out .45s infinite}
+@keyframes tbIn{from{transform:scale(.3) rotate(-15deg); opacity:0}}
+@keyframes tbPulse{50%{transform:scale(1.07)}}
+@media (prefers-reduced-motion: reduce){.tb-img.go{animation:none}}
 
 .board{position:relative; width:min(100%, 58vh, 420px); aspect-ratio:1; max-width:100%}
 .board svg{position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none}
@@ -153,7 +158,7 @@ h1 .x{color:var(--x)} h1 .o{color:var(--o)}
     <div class="side po" id="so"><span class="nm" id="no">الجوال</span><span class="n" id="co">0</span></div>
   </div>
 
-  <div class="status" id="status" aria-live="polite"></div>
+  <div class="status"><span class="tb-img" id="tb-img" hidden></span><span id="status" aria-live="polite"></span></div>
 
   <div class="board" id="board">
     <svg viewBox="0 0 300 300" class="grid" aria-hidden="true">
@@ -394,7 +399,7 @@ h1 .x{color:var(--x)} h1 .o{color:var(--o)}
     $('rm-'+p).addEventListener('click',()=>{ players[p].img=''; savePlayers(); renderPlayers(); redrawMarks(); });
     $('name-'+p).addEventListener('input',e=>{
       players[p].name=e.target.value; savePlayers(); render();
-      if(!over) setStatus(`دور ${names()[turn]}`);
+      if(!over) setStatus(turnText());
     });
   }
 
@@ -415,16 +420,34 @@ h1 .x{color:var(--x)} h1 .o{color:var(--o)}
       c.setAttribute('aria-label', b[i]? `خانة ${i+1}: ${b[i]}` : `خانة ${i+1} فاضية`);
     }
     board.classList.toggle('over',over);
+    renderTurnBadge();
   }
 
-  function setStatus(t){ statusEl.textContent=t.replace('دور أنت','دورك'); }
+  function setStatus(t){ statusEl.textContent=t; }
 
-  function newRound(){
+  function humanTurn(){ return !over && (mode==='two' || turn==='X'); }
+  function turnText(){
+    const n=names()[turn];
+    return (n==='أنت'||n.startsWith('لاعب')) ? 'دورك' : `دورك يا ${n}`;
+  }
+  let lastTb='';
+  function renderTurnBadge(){
+    const tb=$('tb-img'), img=humanTurn()?imgOf(turn):'';
+    tb.hidden=!img;
+    if(!img){ lastTb=''; return; }
+    tb.style.setProperty('--tc', turn==='X'?'var(--x)':'var(--o)');
+    tb.style.backgroundImage=`url("${img}")`;
+    const key=turn+b.filter(Boolean).length;
+    if(key!==lastTb){ lastTb=key; tb.classList.remove('go'); void tb.offsetWidth; tb.classList.add('go'); }
+  }
+  function announce(){ if(humanTurn()) say(turnText()); }
+
+  function newRound(speak=true){
     b=Array(9).fill(null); over=false; busy=false; marks.replaceChildren();
     turn=starter; starter = starter==='X'?'O':'X';
-    const n=names();
-    setStatus(`دور ${n[turn]}`);
+    setStatus(humanTurn()?turnText():'الجوال بفكّر…');
     render();
+    if(speak) announce();
     if(mode!=='two'&&turn==='O') aiMove();
   }
 
@@ -447,7 +470,8 @@ h1 .x{color:var(--x)} h1 .o{color:var(--o)}
       }
     }else{
       turn = p==='X'?'O':'X';
-      setStatus(mode==='two'||turn==='X' ? `دور ${n[turn]}` : 'الجوال بفكّر…');
+      setStatus(humanTurn() ? turnText() : 'الجوال بفكّر…');
+      announce();
     }
     render();
   }
@@ -511,7 +535,7 @@ h1 .x{color:var(--x)} h1 .o{color:var(--o)}
   document.addEventListener('gesturestart',e=>e.preventDefault());
 
   renderPlayers();
-  newRound();
+  newRound(false);
 })();
 </script>
 
