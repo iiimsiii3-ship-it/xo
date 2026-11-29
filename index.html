@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="لعبة إكس أو بشكل صفحة دفتر المدرسة">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23f6f3e8'/%3E%3Cpath d='M20 20L45 45M45 20L20 45' stroke='%231f4fb8' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='68' cy='68' r='15' fill='none' stroke='%23c0392b' stroke-width='9'/%3E%3C/svg%3E">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}</style><title>إكس أو الدفتر</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f6f3e8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;500;700&display=swap">
+<style>
+/* Layout: one screen, a school-notebook page (light) / classroom chalkboard (dark); board centred, scores above, controls below */
+:root{
+  --paper:#f6f3e8; --line:#c9d8e8; --margin:#e6a3a3; --ink:#24324a; --muted:#6b778a;
+  --x:#1f4fb8; --o:#c0392b; --grid:#3a4558; --chip:#ffffffb0; --chip-b:#d6dbe3; --win:#2b8a3e;
+  --display:"Aref Ruqaa","Traditional Arabic",serif; --body:"Tajawal","Segoe UI",Tahoma,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#1f2b26; --line:#ffffff0d; --margin:#ffffff14; --ink:#ecefe9; --muted:#a3b0a8;
+  --x:#9ccaff; --o:#ffb3a7; --grid:#e6e9e2; --chip:#ffffff10; --chip-b:#ffffff22; --win:#c7f59a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#1f2b26; --line:#ffffff0d; --margin:#ffffff14; --ink:#ecefe9; --muted:#a3b0a8;
+  --x:#9ccaff; --o:#ffb3a7; --grid:#e6e9e2; --chip:#ffffff10; --chip-b:#ffffff22; --win:#c7f59a; color-scheme:dark}
+
+html,body{height:100%}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0; background:var(--paper); color:var(--ink); font-family:var(--body);
+  background-image:
+    linear-gradient(to left, transparent calc(100% - 46px), var(--margin) calc(100% - 46px), var(--margin) calc(100% - 44px), transparent calc(100% - 44px)),
+    repeating-linear-gradient(to bottom, transparent 0 31px, var(--line) 31px 32px);
+  -webkit-user-select:none; user-select:none; touch-action:manipulation; overscroll-behavior:none;
+}
+.app{
+  min-height:100%; display:flex; flex-direction:column; align-items:center; gap:14px;
+  padding-block:16px 20px;
+  padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px));
+  max-width:520px; margin:0 auto;
+}
+h1{font-family:var(--display); font-weight:700; font-size:clamp(2rem,9vw,2.8rem); margin:0; line-height:1.1; text-wrap:balance}
+h1 .x{color:var(--x)} h1 .o{color:var(--o)}
+.sub{margin:-6px 0 0; color:var(--muted); font-size:.95rem}
+
+.modes{display:flex; gap:8px; flex-wrap:wrap; justify-content:center}
+.pill{
+  font:500 .95rem var(--body); color:var(--ink); background:var(--chip); border:1.5px solid var(--chip-b);
+  border-radius:999px; padding:8px 14px; min-height:40px; cursor:pointer;
+}
+.pill[aria-pressed="true"]{border-color:var(--ink); background:var(--ink); color:var(--paper)}
+.pill:focus-visible,.cell:focus-visible,.btn:focus-visible{outline:3px solid var(--x); outline-offset:2px}
+
+.score{display:grid; grid-template-columns:1fr auto 1fr; gap:10px; width:100%; align-items:center; font-variant-numeric:tabular-nums}
+.side{display:flex; flex-direction:column; align-items:center; padding:6px 4px; border-bottom:3px solid transparent; transition:border-color .2s}
+.side.turn{border-color:currentColor}
+.side.px{color:var(--x)} .side.po{color:var(--o)}
+.side .nm{font-size:.9rem; color:var(--muted)}
+.side .n{font-family:var(--display); font-size:2rem; line-height:1}
+.draws{text-align:center; color:var(--muted); font-size:.85rem}
+.draws b{display:block; font-family:var(--display); font-size:1.5rem; color:var(--ink)}
+
+.status{min-height:1.6em; font-size:1.15rem; font-weight:700; text-align:center}
+
+.board{position:relative; width:min(100%, 58vh, 420px); aspect-ratio:1; max-width:100%}
+.board svg{position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none}
+.grid path{stroke:var(--grid); stroke-width:4; fill:none; stroke-linecap:round}
+.cells{position:absolute; inset:0; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr)}
+.cell{background:transparent; border:0; padding:0; cursor:pointer; border-radius:10px}
+.cell:disabled{cursor:default}
+.marks path,.marks circle{fill:none; stroke-linecap:round; stroke-linejoin:round; stroke-width:9}
+.mx{stroke:var(--x)} .mo{stroke:var(--o)}
+.draw{stroke-dasharray:var(--len); stroke-dashoffset:var(--len); animation:pen .28s ease-out forwards}
+.draw.d2{animation-delay:.18s}
+.winline{stroke:var(--win); stroke-width:10; stroke-linecap:round; fill:none}
+@keyframes pen{to{stroke-dashoffset:0}}
+.board.over .cells{pointer-events:none}
+
+.actions{display:flex; gap:10px; flex-wrap:wrap; justify-content:center}
+.btn{font:700 1rem var(--body); border-radius:12px; padding:12px 20px; min-height:48px; cursor:pointer; border:2px solid var(--ink); background:transparent; color:var(--ink)}
+.btn.primary{background:var(--ink); color:var(--paper)}
+.foot{color:var(--muted); font-size:.8rem; text-align:center; margin-top:auto}
+
+@media (prefers-reduced-motion: reduce){.draw{animation:none; stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+
+<main class="app">
+  <h1><span class="x">إكس</span> و <span class="o">أو</span></h1>
+  <p class="sub">زي ما كنا نلعبها على آخر صفحة بالدفتر</p>
+
+  <div class="modes" role="group" aria-label="نوع اللعب">
+    <button class="pill" id="m-easy" data-mode="easy">ضد الجوال: سهل</button>
+    <button class="pill" id="m-mid" data-mode="mid">متوسط</button>
+    <button class="pill" id="m-hard" data-mode="hard">صعب</button>
+    <button class="pill" id="m-two" data-mode="two">لاعبَين</button>
+  </div>
+
+  <div class="score">
+    <div class="side px" id="sx"><span class="nm" id="nx">أنت</span><span class="n" id="cx">0</span></div>
+    <div class="draws">تعادل<b id="cd">0</b></div>
+    <div class="side po" id="so"><span class="nm" id="no">الجوال</span><span class="n" id="co">0</span></div>
+  </div>
+
+  <div class="status" id="status" aria-live="polite"></div>
+
+  <div class="board" id="board">
+    <svg viewBox="0 0 300 300" class="grid" aria-hidden="true">
+      <path d="M101 8 C99 80 103 200 100 292"/>
+      <path d="M199 10 C201 100 197 210 200 290"/>
+      <path d="M8 100 C90 98 210 103 292 101"/>
+      <path d="M10 199 C100 202 200 197 290 200"/>
+    </svg>
+    <svg viewBox="0 0 300 300" class="marks" id="marks" aria-hidden="true"></svg>
+    <div class="cells" id="cells"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn primary" id="again">جولة جديدة</button>
+    <button class="btn" id="reset">صفّر النتيجة</button>
+  </div>
+  <p class="foot">بتشتغل على السامسونج والآيفون · من المتصفح مباشرة</p>
+</main>
+
+<script>
+(function(){
+  const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  const $=id=>document.getElementById(id);
+  const cellsEl=$('cells'), marks=$('marks'), board=$('board'), statusEl=$('status');
+  const NS='http://www.w3.org/2000/svg';
+
+  const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+               set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+  let mode=store.get('xo-mode','mid');
+  let scores=store.get('xo-scores',{});
+  let b, turn, over, starter='X', busy=false;
+
+  function sc(){ return scores[mode]||(scores[mode]={X:0,O:0,D:0}); }
+
+  // cells
+  for(let i=0;i<9;i++){
+    const c=document.createElement('button');
+    c.className='cell'; c.id='cell-'+i; c.dataset.i=i;
+    c.addEventListener('click',()=>human(i));
+    cellsEl.appendChild(c);
+  }
+
+  // sound + haptics (vibration on Android; iOS ignores it silently)
+  let ac=null;
+  function beep(kind){
+    try{
+      ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      const t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+      const f={X:520,O:390,win:660,lose:220,draw:330}[kind]||440;
+      o.type=kind==='win'?'triangle':'sine';
+      o.frequency.setValueAtTime(f,t);
+      if(kind==='win') o.frequency.linearRampToValueAtTime(f*1.5,t+.25);
+      if(kind==='lose') o.frequency.linearRampToValueAtTime(f*.6,t+.3);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.18,t+.01);
+      g.gain.exponentialRampToValueAtTime(.0001,t+(kind.length>1?.35:.12));
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t+.4);
+    }catch(e){}
+  }
+  function buzz(ms){ try{ navigator.vibrate && navigator.vibrate(ms) }catch(e){} }
+
+  function center(i){ return [50+(i%3)*100, 50+Math.floor(i/3)*100]; }
+  function el(tag,attrs){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); return e; }
+
+  function drawMark(i,p){
+    const [cx,cy]=center(i), r=28, j=()=> (Math.random()*4-2).toFixed(1);
+    if(p==='X'){
+      const a=el('path',{d:`M${cx-r+ +j()} ${cy-r+ +j()} L${cx+r+ +j()} ${cy+r+ +j()}`,class:'mx draw'});
+      const c=el('path',{d:`M${cx+r+ +j()} ${cy-r+ +j()} L${cx-r+ +j()} ${cy+r+ +j()}`,class:'mx draw d2'});
+      a.style.setProperty('--len',90); c.style.setProperty('--len',90);
+      marks.append(a,c);
+    }else{
+      const s=el('path',{d:`M${cx} ${cy-r} C${cx+r*1.35} ${cy-r} ${cx+r*1.3} ${cy+r} ${cx} ${cy+r} C${cx-r*1.35} ${cy+r} ${cx-r*1.35} ${cy-r*1.05} ${cx+4} ${cy-r-3}`,class:'mo draw'});
+      s.style.setProperty('--len',200);
+      marks.append(s);
+    }
+  }
+  function drawWin(line){
+    const [x1,y1]=center(line[0]), [x2,y2]=center(line[2]);
+    const dx=(x2-x1)*.22, dy=(y2-y1)*.22;
+    const w=el('path',{d:`M${x1-dx} ${y1-dy} L${x2+dx} ${y2+dy}`,class:'winline draw'});
+    w.style.setProperty('--len',360); w.style.animationDuration='.4s';
+    marks.appendChild(w);
+  }
+
+  function winner(s){
+    for(const l of LINES){ const [a,c,d]=l; if(s[a]&&s[a]===s[c]&&s[a]===s[d]) return {p:s[a],line:l}; }
+    return s.every(Boolean)?{p:'D'}:null;
+  }
+
+  function names(){
+    if(mode==='two') return {X:'لاعب إكس',O:'لاعب أو'};
+    return {X:'أنت',O:'الجوال'};
+  }
+
+  function render(){
+    document.querySelectorAll('.pill').forEach(p=>p.setAttribute('aria-pressed',p.dataset.mode===mode));
+    const n=names(), s=sc();
+    $('nx').textContent=n.X+' (X)'; $('no').textContent=n.O+' (O)';
+    $('cx').textContent=s.X; $('co').textContent=s.O; $('cd').textContent=s.D;
+    $('sx').classList.toggle('turn',!over&&turn==='X'); $('so').classList.toggle('turn',!over&&turn==='O');
+    for(let i=0;i<9;i++){
+      const c=$('cell-'+i); c.disabled=!!b[i]||over;
+      c.setAttribute('aria-label', b[i]? `خانة ${i+1}: ${b[i]}` : `خانة ${i+1} فاضية`);
+    }
+    board.classList.toggle('over',over);
+  }
+
+  function setStatus(t){ statusEl.textContent=t.replace('دور أنت','دورك'); }
+
+  function newRound(){
+    b=Array(9).fill(null); over=false; busy=false; marks.replaceChildren();
+    turn=starter; starter = starter==='X'?'O':'X';
+    const n=names();
+    setStatus(`دور ${n[turn]}`);
+    render();
+    if(mode!=='two'&&turn==='O') aiMove();
+  }
+
+  function play(i,p){
+    b[i]=p; drawMark(i,p); beep(p); buzz(12);
+    const w=winner(b), n=names();
+    if(w){
+      over=true; sc()[w.p]++; store.set('xo-scores',scores);
+      if(w.p==='D'){ setStatus('تعادل! ولا حدا غلب'); beep('draw'); }
+      else{
+        drawWin(w.line);
+        const youLost = mode!=='two' && w.p==='O';
+        setStatus(youLost?'الجوال غلبك 😅 جرّب كمان مرة':(mode==='two'?`مبروك! ${n[w.p]} فاز`:'غلبت الجوال! 🎉'));
+        beep(youLost?'lose':'win'); buzz(youLost?[60,40,60]:[30,30,30,30,80]);
+      }
+    }else{
+      turn = p==='X'?'O':'X';
+      setStatus(mode==='two'||turn==='X' ? `دور ${n[turn]}` : 'الجوال بفكّر…');
+    }
+    render();
+  }
+
+  function human(i){
+    if(over||b[i]||busy) return;
+    if(mode!=='two'&&turn!=='X') return;
+    play(i,turn);
+    if(!over&&mode!=='two') aiMove();
+  }
+
+  // AI
+  function minimax(s,p,depth){
+    const w=winner(s);
+    if(w) return w.p==='O'?10-depth:w.p==='X'?depth-10:0;
+    let best=p==='O'?-99:99;
+    for(let i=0;i<9;i++) if(!s[i]){
+      s[i]=p; const v=minimax(s,p==='O'?'X':'O',depth+1); s[i]=null;
+      best=p==='O'?Math.max(best,v):Math.min(best,v);
+    }
+    return best;
+  }
+  function bestMove(){
+    let best=-99, moves=[];
+    for(let i=0;i<9;i++) if(!b[i]){
+      b[i]='O'; const v=minimax(b,'X',1); b[i]=null;
+      if(v>best){best=v; moves=[i]} else if(v===best) moves.push(i);
+    }
+    return moves[Math.floor(Math.random()*moves.length)];
+  }
+  function randomMove(){ const f=b.map((v,i)=>v?null:i).filter(v=>v!==null); return f[Math.floor(Math.random()*f.length)]; }
+  function finishing(p){
+    for(const l of LINES){ const v=l.map(i=>b[i]); if(v.filter(x=>x===p).length===2&&v.includes(null)) return l[v.indexOf(null)]; }
+    return null;
+  }
+  function pick(){
+    if(mode==='hard') return bestMove();
+    if(mode==='easy') return Math.random()<.25 ? bestMove() : randomMove();
+    const w=finishing('O'); if(w!==null) return w;
+    const bl=finishing('X'); if(bl!==null && Math.random()<.85) return bl;
+    return Math.random()<.55 ? bestMove() : randomMove();
+  }
+  function aiMove(){
+    busy=true; render();
+    setTimeout(()=>{ busy=false; if(!over) play(pick(),'O'); }, 420+Math.random()*300);
+  }
+
+  document.querySelectorAll('.pill').forEach(p=>p.addEventListener('click',()=>{
+    if(p.dataset.mode===mode) return;
+    mode=p.dataset.mode; store.set('xo-mode',mode); starter='X'; newRound();
+  }));
+  $('again').addEventListener('click',newRound);
+  $('reset').addEventListener('click',()=>{ scores[mode]={X:0,O:0,D:0}; store.set('xo-scores',scores); render(); });
+
+  // block iOS double-tap zoom & pinch inside the game
+  let lastTouch=0;
+  document.addEventListener('touchend',e=>{ const t=Date.now(); if(t-lastTouch<350) e.preventDefault(); lastTouch=t; },{passive:false});
+  document.addEventListener('gesturestart',e=>e.preventDefault());
+
+  newRound();
+})();
+</script>
+
+</body>
+</html>
