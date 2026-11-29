@@ -120,10 +120,29 @@ h1 .x{color:var(--x)} h1 .o{color:var(--o)}
 .emo{position:absolute; bottom:-6px; right:-8px; font-size:2.3rem; line-height:1}
 .haha{position:absolute; top:6px; left:-34px; font:700 1.15rem var(--display); color:var(--pc); animation:haha 1.2s ease-out infinite}
 .haha.h2{top:52px; left:auto; right:-38px; animation-delay:.6s}
-.loser-img{width:clamp(64px,20vw,84px); height:clamp(64px,20vw,84px); border-radius:50%; background:var(--paper) center/cover no-repeat; border:4px solid var(--lc); filter:grayscale(.65) brightness(.92); animation:sob 1.4s ease-in-out infinite}
+.loser-img{width:clamp(76px,24vw,100px); height:clamp(76px,24vw,100px); border-radius:50%; background:var(--paper) center/cover no-repeat; border:4px solid var(--lc);
+  filter:grayscale(.55) brightness(.9) sepia(.15) hue-rotate(170deg) saturate(.8); animation:sob 1.6s ease-in-out infinite}
+.lose{transform-origin:bottom center; animation:droop .8s ease-out .3s both}
 .lose .emo{font-size:1.8rem; bottom:-8px; right:-10px}
-.tear{position:absolute; top:40px; width:9px; height:13px; background:#4fc3f7; border-radius:50% 50% 50% 50%/60% 60% 40% 40%; opacity:0; animation:tear 1.1s ease-in infinite}
-.tear.t1{left:24px} .tear.t2{right:24px; animation-delay:.55s}
+/* tears start at each girl's real eye position (--e1x/--e1y/--e2x/--e2y, set per photo) */
+.tear{position:absolute; width:8px; height:12px; margin-left:-4px; background:#6cc6f5; border-radius:50% 50% 50% 50%/60% 60% 40% 40%; box-shadow:inset -1px -2px 0 #ffffff80; opacity:0; animation:tear 1.2s ease-in infinite}
+.tear.t1,.tear.t3{left:var(--e1x); top:var(--e1y)} .tear.t2,.tear.t4{left:var(--e2x); top:var(--e2y)}
+.tear.t2{animation-delay:.3s} .tear.t3{animation-delay:.6s} .tear.t4{animation-delay:.9s}
+.streak{position:absolute; width:3px; margin-left:-1.5px; height:28%; border-radius:3px; background:linear-gradient(#6cc6f5cc,#6cc6f500); opacity:.8}
+.streak.k1{left:var(--e1x); top:var(--e1y)} .streak.k2{left:var(--e2x); top:var(--e2y)}
+.cloud{position:absolute; top:-38px; left:50%; transform:translateX(-50%); font-size:2rem; animation:cloud 2s ease-in-out infinite}
+@keyframes droop{from{transform:rotate(0)} to{transform:rotate(-7deg) translateY(4px)}}
+@keyframes cloud{50%{transform:translateX(-42%)}}
+.win .party-img{filter:brightness(1.08) saturate(1.25); box-shadow:0 0 0 0 var(--pc); animation:laugh .9s ease-in-out .4s infinite, glow 1.2s ease-out infinite}
+@keyframes glow{from{box-shadow:0 0 0 0 color-mix(in srgb, var(--pc) 70%, transparent)} to{box-shadow:0 0 0 18px transparent}}
+.spark{position:absolute; font-size:1.3rem; animation:spark 1.4s ease-in-out infinite; pointer-events:none}
+.spark.s1{top:-6px; left:-14px} .spark.s2{top:30%; right:-22px; animation-delay:.35s} .spark.s3{bottom:6px; left:-20px; animation-delay:.7s} .spark.s4{bottom:-14px; right:18%; animation-delay:1.05s}
+@keyframes spark{0%,100%{transform:scale(.4) rotate(0); opacity:0} 50%{transform:scale(1.2) rotate(30deg); opacity:1}}
+/* marks on the board react after a win */
+.marks g.cheer{animation:cheer .7s ease-in-out infinite; transform-box:fill-box; transform-origin:center}
+.marks g.sad{filter:grayscale(1) brightness(.8); opacity:.55; transition:opacity .4s, filter .4s}
+@keyframes cheer{0%,100%{transform:translateY(0) scale(1)} 30%{transform:translateY(-6px) scale(1.08) rotate(-5deg)} 60%{transform:translateY(0) scale(1) rotate(4deg)}}
+@media (prefers-reduced-motion: reduce){.lose,.cloud,.spark,.marks g.cheer,.win .party-img{animation:none}}
 .start-card{--pc:var(--ink)}
 .start-card .btn{width:100%}
 .vs{display:flex; align-items:center; gap:10px}
@@ -138,7 +157,7 @@ h1 .x{color:var(--x)} h1 .o{color:var(--o)}
 @keyframes crown{from{transform:translate(-50%,-40px) rotate(-40deg); opacity:0}}
 @keyframes haha{from{opacity:0; transform:translateY(8px) scale(.7)} 30%{opacity:1} to{opacity:0; transform:translateY(-18px) scale(1.1)}}
 @keyframes sob{0%,100%{transform:translateY(0) rotate(0)} 50%{transform:translateY(3px) rotate(-4deg) scale(.97)}}
-@keyframes tear{0%{opacity:0; transform:translateY(0)} 20%{opacity:1} 100%{opacity:0; transform:translateY(46px)}}
+@keyframes tear{0%{opacity:0; transform:translateY(0) scale(.6)} 15%{opacity:1; transform:translateY(2px) scale(1)} 100%{opacity:0; transform:translateY(70px) scale(.9)}}
 @media (prefers-reduced-motion: reduce){.crown,.haha,.loser-img,.tear{animation:none} .tear{opacity:1}}
 .party-msg{margin:0; font-family:var(--display); font-size:clamp(1.9rem,9vw,2.4rem); line-height:1.2; color:var(--pc); text-wrap:balance}
 @keyframes cardIn{from{transform:scale(.4) rotate(-6deg); opacity:0}}
@@ -218,6 +237,7 @@ h1 .x{color:var(--x)} h1 .o{color:var(--o)}
     <div class="party-card" id="party-card">
       <div class="duo">
         <div class="face win">
+          <span class="spark s1" aria-hidden="true">✨</span><span class="spark s2" aria-hidden="true">⭐</span><span class="spark s3" aria-hidden="true">✨</span><span class="spark s4" aria-hidden="true">🌟</span>
           <span class="crown" aria-hidden="true">👑</span>
           <div class="party-img" id="party-img"></div>
           <span class="emo" aria-hidden="true">😂</span>
@@ -225,8 +245,10 @@ h1 .x{color:var(--x)} h1 .o{color:var(--o)}
           <span class="haha h2" aria-hidden="true">هههه</span>
         </div>
         <div class="face lose" id="party-lose">
+          <span class="cloud" aria-hidden="true">🌧️</span>
           <div class="loser-img" id="loser-img"></div>
-          <i class="tear t1"></i><i class="tear t2"></i>
+          <i class="tear t1"></i><i class="tear t2"></i><i class="tear t3"></i><i class="tear t4"></i>
+          <i class="streak k1"></i><i class="streak k2"></i>
           <span class="emo" aria-hidden="true">😭</span>
         </div>
       </div>
@@ -350,6 +372,9 @@ h1 .x{color:var(--x)} h1 .o{color:var(--o)}
     $('party-msg').textContent=msg+' 🎉';
     const l=p==='X'?'O':'X', limg=imgOf(l), showLoser=mode==='two'&&!!limg;
     $('party-lose').hidden=!showLoser;
+    const EYES={X:[.35,.39,.61,.38],O:[.37,.35,.62,.33]}, GENERIC=[.36,.4,.64,.4];
+    const e=players[l].img?GENERIC:(EYES[l]||GENERIC);
+    ['--e1x','--e1y','--e2x','--e2y'].forEach((v,i)=>$('party-lose').style.setProperty(v,(e[i]*100)+'%'));
     card.style.setProperty('--lc', l==='X'?'var(--x)':'var(--o)');
     $('loser-img').style.backgroundImage = limg?`url("${limg}")`:'';
     const ln=names()[l];
@@ -379,7 +404,7 @@ h1 .x{color:var(--x)} h1 .o{color:var(--o)}
     const [cx,cy]=center(i), r=28, j=()=> (Math.random()*4-2).toFixed(1);
     const img=imgOf(p);
     if(img){
-      const g=el('g',{class:'pop'});
+      const g=el('g',{class:'pop','data-p':p});
       g.appendChild(el('circle',{cx,cy,r:36,class:p==='X'?'ring-x':'ring-o'}));
       const im=el('image',{x:cx-33,y:cy-33,width:66,height:66,'clip-path':'url(#circ)',preserveAspectRatio:'xMidYMid slice'});
       im.setAttribute('href',img); im.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href',img);
@@ -508,6 +533,7 @@ h1 .x{color:var(--x)} h1 .o{color:var(--o)}
       if(w.p==='D'){ setStatus('تعادل! ولا حدا غلب'); beep('draw'); if(mode==='two') setTimeout(()=>speak('draw','تعادل'),300); }
       else{
         drawWin(w.line);
+        marks.querySelectorAll('g[data-p]').forEach(g=>g.setAttribute('class', g.getAttribute('data-p')===w.p?'cheer':'sad'));
         const youLost = mode!=='two' && w.p==='O';
         if(youLost){
           setStatus('الجوال غلبك 😅 جرّب كمان مرة'); beep('lose'); buzz([60,40,60]);
