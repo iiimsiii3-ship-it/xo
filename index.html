@@ -174,7 +174,7 @@ h1 .x{color:var(--x)} h1 .o{color:var(--o)}
   let scores=store.get('xo-scores',{});
   let b, turn, over, starter='X', busy=false;
   let players=store.get('xo-players',null);
-  if(!players||!players.X||!players.O) players={X:{name:'',img:''},O:{name:'',img:''}};
+  if(!players||!players.X||!players.O) players={X:{name:'مكة',img:''},O:{name:'ليا',img:''}};
 
   function sc(){ return scores[mode]||(scores[mode]={X:0,O:0,D:0}); }
 
